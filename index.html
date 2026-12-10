@@ -33,7 +33,7 @@ label{font-weight:650;font-size:.92rem}form{max-width:600px}table{width:100%;bor
 <h2>¡Bienvenido a Tullpa! 🌿</h2>
 <p class="muted">Ingresa con tu usuario y contraseña para comenzar.</p>
 <div class="muted">Proyecto: https://mhpjdjnybbvigapkedpe.supabase.co</div>
-<div id="status">Ingresa con tu correo y contraseña de Supabase.</div>
+<div id="status">Ingresa con tu usuario y contraseña.</div>
 <form id="loginForm"><label>Usuario</label><input id="username" type="text" required autocomplete="username" placeholder="Ej. kroman"><label>Contraseña</label><input id="password" type="password" required autocomplete="current-password" placeholder="Tu contraseña"><button class="primary" type="submit">Ingresar</button></form>
 </section>
 <main id="app" class="hidden">
@@ -46,13 +46,14 @@ label{font-weight:650;font-size:.92rem}form{max-width:600px}table{width:100%;bor
 <div class="card"><div class="muted">Cantidad de ventas</div><div class="metric" id="todayCount">0</div></div>
 <div class="card"><div class="muted">Productos con stock</div><div class="metric" id="stockCount">0</div></div>
 </div>
-<div class="card"><h2>¡Hola! 👋</h2><p>Registra tus productos, prepara tus combos y lleva el control de tus ventas.</p></div>
+<div class="card"><h2>¡Hola! 👋</h2><p>Registra tus ventas y revisa cómo va tu negocio.</p></div>
 </section>
 <section id="products" class="view hidden">
-<div class="card"><h2>Agregar producto</h2>
-<form id="productForm"><label>Nombre del producto</label><input id="pName" required placeholder="Ej. Vaso con hielo"><div class="grid"><div><label>Costo unitario (S/)</label><input id="pCost" type="number" min="0" step=".01" required></div><div><label>Precio de venta (S/)</label><input id="pPrice" type="number" min="0" step=".01" required></div><div><label>Stock inicial</label><input id="pStock" type="number" min="0" step="1" required></div></div><button class="primary">Guardar producto</button></form>
+<div class="card" id="adminProductCard"><h2>Agregar producto</h2>
+<form id="productForm"><label>Nombre del producto</label><input id="pName" required placeholder="Nombre del producto"><div class="grid"><div><label>Tipo</label><select id="pType" required><option value="jugo_coreano">Jugo coreano</option><option value="vaso_hielo">Vaso con hielo</option><option value="otro">Otro</option></select></div><div><label>Precio de venta (S/)</label><input id="pPrice" type="number" min="0" step=".01" required></div><div><label>Stock inicial</label><input id="pStock" type="number" min="0" step="1" value="0" required></div></div><button class="primary" type="submit">Guardar producto</button></form>
 </div>
-<div class="card"><h2>Inventario</h2><div class="scroll"><table><thead><tr><th>Producto</th><th>Precio</th><th>Stock</th></tr></thead><tbody id="productRows"></tbody></table></div></div>
+<div class="card" id="adminStockCard"><h2>Ingresar stock</h2><p class="muted">Registra nuevas unidades para un producto existente.</p><form id="stockForm"><label>Producto</label><select id="stockProduct" required></select><label>Cantidad que ingresa</label><input id="stockAmount" type="number" min="1" step="1" required><button class="primary" type="submit">Actualizar stock</button></form></div>
+<div class="card"><h2>Inventario</h2><div class="scroll"><table><thead><tr><th>Producto</th><th>Precio de venta</th><th>Stock</th></tr></thead><tbody id="productRows"></tbody></table></div></div>
 </section>
 <section id="sale" class="view hidden">
 <div class="card"><h2>Elige tus productos</h2><div id="saleProducts" class="products"></div></div>
@@ -65,33 +66,90 @@ label{font-weight:650;font-size:.92rem}form{max-width:600px}table{width:100%;bor
 const SUPABASE_URL='https://mhpjdjnybbvigapkedpe.supabase.co';
 const SUPABASE_KEY='sb_publishable_8p5b1ZRRHZwdEVx_Wxsz_w_vVKoMsGG';
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-let products=[],cart=[];
+const $=id=>document.getElementById(id);
+let products=[],cart=[],currentProfile=null;
 const money=n=>'S/ '+Number(n||0).toFixed(2);
-function message(t,bad=false){const el=document.getElementById('status');el.textContent=t;el.className=bad?'danger':''}
-document.getElementById('loginForm').addEventListener('submit',async e=>{
+function message(t,bad=false){const el=$('status');el.textContent=t;el.className=bad?'danger':''}
+function isAdmin(){return currentProfile?.rol==='administrador'}
+$('loginForm').addEventListener('submit',async e=>{
  e.preventDefault();message('Verificando acceso...');
- const usernameInput=document.getElementById('username').value.trim().toLowerCase();
- const passwordInput=document.getElementById('password').value;
+ const usernameInput=$('username').value.trim().toLowerCase();
+ const passwordInput=$('password').value;
  const {data:loginEmail,error:lookupError}=await db.rpc('obtener_correo_por_usuario',{p_usuario:usernameInput});
- if(lookupError||!loginEmail){message('No se encontró ese usuario. Verifica el nombre o consulta al adulto administrador.',true);return}
+ if(lookupError||!loginEmail){message('No se encontró ese usuario. Verifica el nombre o consulta al administrador.',true);return}
  const {data,error}=await db.auth.signInWithPassword({email:loginEmail,password:passwordInput});
  if(error){message('Usuario o contraseña incorrectos.',true);return}
- await showApp(data.user)
+ await showApp(data.user);
 });
-async function showApp(user){setup.classList.add('hidden');app.classList.remove('hidden');logoutBtn.classList.remove('hidden');userLabel.textContent=user.email||'';await loadAll()}
-async function logout(){await db.auth.signOut();app.classList.add('hidden');setup.classList.remove('hidden');logoutBtn.classList.add('hidden');userLabel.textContent='';cart=[]}
-document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));b.classList.add('active');document.querySelectorAll('.view').forEach(x=>x.classList.add('hidden'));document.getElementById(b.dataset.view).classList.remove('hidden')}));
-async function loadAll(){await loadProducts();await loadSales();await loadMetrics()}
-async function loadProducts(){const {data,error}=await db.from('productos').select('*').order('nombre');if(error){alert('No se pudieron cargar los productos: '+error.message);return}products=data||[];renderProducts()}
-function renderProducts(){productRows.innerHTML=products.map(p=>`<tr><td>${escapeHtml(p.nombre)}</td><td>${money(p.precio_venta)}</td><td>${p.stock}</td></tr>`).join('');saleProducts.innerHTML=products.filter(p=>Number(p.stock)>0&&(p.activo===undefined||p.activo===true)).map(p=>`<button class="product" onclick="addToCart('${p.id}')"><strong>${escapeHtml(p.nombre)}</strong><span>${money(p.precio_venta)} · Stock: ${p.stock}</span><b>＋ Agregar</b></button>`).join('')||'<p class="muted">Aún no hay productos disponibles. Agrégalos en Productos.</p>'}
-document.getElementById('productForm').addEventListener('submit',async e=>{e.preventDefault();const row={nombre:pName.value.trim(),costo:Number(pCost.value),precio_venta:Number(pPrice.value),stock:Number(pStock.value)};const {error}=await db.from('productos').insert(row);if(error){alert('Error al guardar: '+error.message);return}e.target.reset();await loadAll();alert('Producto guardado.')});
-function addToCart(id){const p=products.find(x=>x.id===id);if(!p)return;const found=cart.find(x=>x.producto_id===id);if(found){if(found.cantidad>=Number(p.stock)){alert('No hay más stock disponible.');return}found.cantidad++}else cart.push({producto_id:id,cantidad:1});renderCart()}
-function renderCart(){cartRows.innerHTML=cart.length?cart.map(i=>{const p=products.find(x=>x.id===i.producto_id);return `<div class="cartline"><span>${escapeHtml(p?.nombre||'Producto')} × ${i.cantidad}</span><b>${money(Number(p?.precio_venta||0)*i.cantidad)}</b></div>`}).join(''):'<p class="muted">Aún no agregas productos.</p>';cartTotal.textContent=money(cart.reduce((s,i)=>s+Number(products.find(p=>p.id===i.producto_id)?.precio_venta||0)*i.cantidad,0))}
-function clearCart(){cart=[];renderCart()}
-async function finishSale(){if(!cart.length){alert('Agrega al menos un producto.');return}finishSaleBtn=document.getElementById('finishSale');finishSaleBtn.disabled=true;const items=cart.map(i=>({producto_id:i.producto_id,cantidad:i.cantidad}));const {error}=await db.rpc('registrar_venta',{p_items:items,p_metodo_pago:payment.value,p_observacion:note.value.trim()});finishSaleBtn.disabled=false;if(error){alert('No se pudo registrar la venta: '+error.message);return}alert('¡Venta registrada!');clearCart();note.value='';await loadAll()}
-async function loadSales(){const {data,error}=await db.from('ventas').select('*').order('fecha',{ascending:false}).limit(50);if(error){salesRows.innerHTML='<tr><td colspan="4">No se pudo consultar el historial.</td></tr>';return}salesRows.innerHTML=(data||[]).map(s=>`<tr><td>${new Date(s.fecha).toLocaleString('es-PE')}</td><td>${money(s.total)}</td><td>${escapeHtml(s.metodo_pago||'')}</td><td>${escapeHtml(s.estado||'Registrada')}</td></tr>`).join('')}
-async function loadMetrics(){const today=new Date();today.setHours(0,0,0,0);const rows=(await db.from('ventas').select('total,fecha')).data||[];const daily=rows.filter(x=>new Date(x.fecha)>=today);todayTotal.textContent=money(daily.reduce((s,x)=>s+Number(x.total||0),0));todayCount.textContent=daily.length;stockCount.textContent=products.filter(p=>Number(p.stock)>0).length}
-function escapeHtml(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-db.auth.getSession().then(async({data})=>{if(data.session)await showApp(data.session.user)});
+async function showApp(user){
+ const {data:profile,error}=await db.from('perfiles').select('nombre,rol,usuario').eq('id',user.id).single();
+ if(error||!profile){await db.auth.signOut();message('No se pudo validar el perfil. Comunícate con el administrador.',true);return}
+ currentProfile=profile;
+ $('setup').classList.add('hidden');$('app').classList.remove('hidden');$('logoutBtn').classList.remove('hidden');
+ $('userLabel').textContent=(profile.nombre||profile.usuario||'Usuario')+' · '+profile.rol;
+ $('adminProductCard').classList.toggle('hidden',!isAdmin());
+ $('adminStockCard').classList.toggle('hidden',!isAdmin());
+ await loadAll();
+}
+async function logout(){await db.auth.signOut();$('app').classList.add('hidden');$('setup').classList.remove('hidden');$('logoutBtn').classList.add('hidden');$('userLabel').textContent='';cart=[];currentProfile=null;message('Ingresa con tu usuario y contraseña.');}
+function showView(view){document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.dataset.view===view));document.querySelectorAll('.view').forEach(x=>x.classList.toggle('hidden',x.id!==view));}
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>showView(b.dataset.view)));
+async function loadAll(){await loadProducts();await loadSales();await loadMetrics();}
+async function loadProducts(){
+ let query=db.from('productos').select('*').eq('activo',true).order('nombre');
+ const {data,error}=await query;
+ if(error){alert('No se pudieron cargar los productos: '+error.message);return}
+ products=data||[];renderProducts();
+}
+function renderProducts(){
+ $('productRows').innerHTML=products.map(p=>`<tr><td>${escapeHtml(p.nombre)}</td><td>${money(p.precio)}</td><td>${Number(p.stock)||0}</td></tr>`).join('');
+ $('saleProducts').innerHTML=products.filter(p=>Number(p.stock)>0).map(p=>`<button class="product" onclick="addToCart('${p.id}')"><strong>${escapeHtml(p.nombre)}</strong><span>${money(p.precio)} · Stock: ${Number(p.stock)||0}</span><b>＋ Agregar</b></button>`).join('')||'<p class="muted">No hay productos con stock disponible. Consulta al administrador.</p>';
+ $('stockProduct').innerHTML=products.map(p=>`<option value="${p.id}">${escapeHtml(p.nombre)} · Stock: ${Number(p.stock)||0}</option>`).join('');
+}
+$('productForm').addEventListener('submit',async e=>{
+ e.preventDefault();if(!isAdmin()){alert('No tienes permisos para administrar productos.');return}
+ const row={nombre:$('pName').value.trim(),tipo:$('pType').value,unidad:'unidad',costo:0,precio:Number($('pPrice').value),stock:Number($('pStock').value),activo:true};
+ const {error}=await db.from('productos').insert(row);
+ if(error){alert('Error al guardar el producto: '+error.message);return}
+ e.target.reset();$('pStock').value='0';await loadAll();alert('Producto guardado correctamente.');
+});
+$('stockForm').addEventListener('submit',async e=>{
+ e.preventDefault();if(!isAdmin()){alert('No tienes permisos para modificar el inventario.');return}
+ const id=$('stockProduct').value,amount=Number($('stockAmount').value);
+ const product=products.find(p=>p.id===id);
+ if(!product||!Number.isInteger(amount)||amount<1){alert('Selecciona un producto e ingresa una cantidad válida.');return}
+ const {error}=await db.from('productos').update({stock:Number(product.stock||0)+amount,actualizado_en:new Date().toISOString()}).eq('id',id);
+ if(error){alert('No se pudo actualizar el stock: '+error.message);return}
+ e.target.reset();await loadAll();alert('Stock actualizado correctamente.');
+});
+function addToCart(id){const p=products.find(x=>x.id===id);if(!p)return;const found=cart.find(x=>x.producto_id===id);if(found){if(found.cantidad>=Number(p.stock)){alert('No hay más stock disponible.');return}found.cantidad++}else cart.push({producto_id:id,cantidad:1});renderCart();}
+function renderCart(){
+ $('cartRows').innerHTML=cart.length?cart.map(i=>{const p=products.find(x=>x.id===i.producto_id);return `<div class="cartline"><span>${escapeHtml(p?.nombre||'Producto')} × ${i.cantidad}</span><b>${money(Number(p?.precio||0)*i.cantidad)}</b></div>`}).join(''):'<p class="muted">Aún no agregas productos.</p>';
+ $('cartTotal').textContent=money(cart.reduce((sum,i)=>sum+Number(products.find(p=>p.id===i.producto_id)?.precio||0)*i.cantidad,0));
+}
+function clearCart(){cart=[];renderCart();}
+async function finishSale(){
+ if(!cart.length){alert('Agrega al menos un producto.');return}
+ const btn=$('finishSale');btn.disabled=true;
+ const items=cart.map(i=>({producto_id:i.producto_id,cantidad:i.cantidad}));
+ const {error}=await db.rpc('registrar_venta',{p_items:items,p_metodo_pago:$('payment').value,p_observacion:$('note').value.trim()});
+ btn.disabled=false;
+ if(error){alert('No se pudo registrar la venta: '+error.message);return}
+ alert('¡Venta registrada!');clearCart();$('note').value='';await loadAll();
+}
+async function loadSales(){
+ const {data,error}=await db.from('ventas').select('*').order('fecha',{ascending:false}).limit(50);
+ if(error){$('salesRows').innerHTML='<tr><td colspan="4">No se pudo consultar el historial.</td></tr>';return}
+ $('salesRows').innerHTML=(data||[]).map(s=>`<tr><td>${new Date(s.fecha).toLocaleString('es-PE')}</td><td>${money(s.total)}</td><td>${escapeHtml(s.metodo_pago||'')}</td><td>${escapeHtml(s.estado||'Registrada')}</td></tr>`).join('');
+}
+async function loadMetrics(){
+ const today=new Date();today.setHours(0,0,0,0);
+ const {data,error}=await db.from('ventas').select('total,fecha');
+ const rows=error?[]:(data||[]);const daily=rows.filter(x=>new Date(x.fecha)>=today);
+ $('todayTotal').textContent=money(daily.reduce((sum,x)=>sum+Number(x.total||0),0));$('todayCount').textContent=daily.length;
+ $('stockCount').textContent=products.filter(p=>Number(p.stock)>0).length;
+}
+function escapeHtml(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+db.auth.getSession().then(async({data})=>{if(data.session)await showApp(data.session.user);});
 </script>
 </body></html>
