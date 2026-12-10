@@ -3,12 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>K-Ice & Juice</title>
+<title>Tullpa | K-Ice & Juice</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root{--pink:#ff6f91;--blue:#65c7e8;--yellow:#ffd166;--ink:#263238;--bg:#fff8f4;--card:#fff;--green:#3aaf85}
+:root{--pink:#62b66f;--blue:#a8dfb0;--yellow:#ffe08a;--ink:#20352a;--bg:#f1faf1;--card:#fff;--green:#258b4a}
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,sans-serif;background:var(--bg);color:var(--ink)}
-header{background:linear-gradient(120deg,var(--pink),#ff9fbd);color:white;padding:22px 5%;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{background:linear-gradient(120deg,#258b4a,#75c982);color:white;padding:22px 5%;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 header h1{margin:0;font-size:clamp(1.4rem,4vw,2rem)}header p{margin:4px 0 0}.wrap{max-width:1100px;margin:auto;padding:18px}
 nav{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}
 button,.tab{border:0;border-radius:13px;padding:11px 15px;font-weight:700;cursor:pointer;background:var(--blue);color:#123}
@@ -27,14 +27,14 @@ label{font-weight:650;font-size:.92rem}form{max-width:600px}table{width:100%;bor
 </style>
 </head>
 <body>
-<header><div><h1>🧊 K-Ice & Juice 🍹</h1><p>¡Refresca tu día, disfruta tu momento!</p></div><div id="sessionArea" class="row"><span id="userLabel"></span><button id="logoutBtn" class="soft hidden" onclick="logout()">Cerrar sesión</button></div></header>
+<header><div><h1>🌿 Tullpa · K-Ice & Juice 🧊</h1><p>Diversión, frescura y sabor.</p></div><div id="sessionArea" class="row"><span id="userLabel"></span><button id="logoutBtn" class="soft hidden" onclick="logout()">Cerrar sesión</button></div></header>
 <div class="wrap">
 <section id="setup" class="card">
-<h2>Conectar K-Ice & Juice</h2>
-<p class="muted">La conexión de este proyecto ya está configurada. Inicia sesión con el usuario creado en Supabase.</p>
+<h2>¡Bienvenido a Tullpa! 🌿</h2>
+<p class="muted">Ingresa con tu usuario y contraseña para comenzar.</p>
 <div class="muted">Proyecto: https://mhpjdjnybbvigapkedpe.supabase.co</div>
 <div id="status">Ingresa con tu correo y contraseña de Supabase.</div>
-<form id="loginForm"><label>Correo electrónico</label><input id="email" type="email" required autocomplete="username" placeholder="tu correo"><label>Contraseña</label><input id="password" type="password" required autocomplete="current-password" placeholder="Tu contraseña"><button class="primary" type="submit">Ingresar</button></form>
+<form id="loginForm"><label>Usuario</label><input id="username" type="text" required autocomplete="username" placeholder="Ej. kroman"><label>Contraseña</label><input id="password" type="password" required autocomplete="current-password" placeholder="Tu contraseña"><button class="primary" type="submit">Ingresar</button></form>
 </section>
 <main id="app" class="hidden">
 <nav>
@@ -68,7 +68,16 @@ const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 let products=[],cart=[];
 const money=n=>'S/ '+Number(n||0).toFixed(2);
 function message(t,bad=false){const el=document.getElementById('status');el.textContent=t;el.className=bad?'danger':''}
-document.getElementById('loginForm').addEventListener('submit',async e=>{e.preventDefault();message('Verificando acceso...');const {data,error}=await db.auth.signInWithPassword({email:email.value.trim(),password:password.value});if(error){message(error.message,true);return}await showApp(data.user)});
+document.getElementById('loginForm').addEventListener('submit',async e=>{
+ e.preventDefault();message('Verificando acceso...');
+ const usernameInput=document.getElementById('username').value.trim().toLowerCase();
+ const passwordInput=document.getElementById('password').value;
+ const {data:loginEmail,error:lookupError}=await db.rpc('obtener_correo_por_usuario',{p_usuario:usernameInput});
+ if(lookupError||!loginEmail){message('No se encontró ese usuario. Verifica el nombre o consulta al adulto administrador.',true);return}
+ const {data,error}=await db.auth.signInWithPassword({email:loginEmail,password:passwordInput});
+ if(error){message('Usuario o contraseña incorrectos.',true);return}
+ await showApp(data.user)
+});
 async function showApp(user){setup.classList.add('hidden');app.classList.remove('hidden');logoutBtn.classList.remove('hidden');userLabel.textContent=user.email||'';await loadAll()}
 async function logout(){await db.auth.signOut();app.classList.add('hidden');setup.classList.remove('hidden');logoutBtn.classList.add('hidden');userLabel.textContent='';cart=[]}
 document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));b.classList.add('active');document.querySelectorAll('.view').forEach(x=>x.classList.add('hidden'));document.getElementById(b.dataset.view).classList.remove('hidden')}));
