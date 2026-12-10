@@ -1,159 +1,88 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="es">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>K-Ice & Juice</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root{--pink:#f7c6dc;--pink2:#fff0f6;--purple:#8a69a8;--ink:#45384d;--mint:#dff5ec;--yellow:#fff2c9}
-*{box-sizing:border-box}body{margin:0;background:#fff9fc;color:var(--ink);font-family:Nunito,"Trebuchet MS",Arial,sans-serif}
-header{background:linear-gradient(120deg,#f9d5e5,#e8dcfa);padding:22px 18px;border-radius:0 0 26px 26px}
-header h1{margin:0;color:#744c81;font-size:28px}header p{margin:5px 0 0;color:#795e82}
-.wrap{max-width:1050px;margin:auto;padding:16px}.config{background:#fff;border:1px dashed #c9acd5;border-radius:16px;padding:14px;margin:12px 0}
-input,select,button{font:inherit;border-radius:12px;padding:11px;border:1px solid #e5d5e5}input,select{width:100%;background:white}
-button{border:0;background:var(--purple);color:white;font-weight:800;cursor:pointer}button.secondary{background:#f2eaf7;color:#6c4c7b}button:disabled{opacity:.5}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}.card{background:white;border:1px solid #f0e2ed;border-radius:18px;padding:16px;box-shadow:0 4px 16px #68456a0c}
-.card h2,.card h3{margin:0 0 10px}.stat{font-size:26px;font-weight:900;color:#845e9a}.muted{color:#8b7d91;font-size:13px}
-nav{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}nav button{background:#f1e8f5;color:#694c78}nav button.active{background:var(--purple);color:#fff}
-section{display:none}section.active{display:block}.row{display:flex;gap:9px;align-items:center}.row>*{flex:1}
-table{width:100%;border-collapse:collapse;font-size:14px}td,th{text-align:left;padding:10px;border-bottom:1px solid #f0e8f0}th{color:#866d90}
-.product{display:flex;align-items:center;justify-content:space-between;gap:8px}.price{font-weight:900;color:#8a5b9e}
-.pill{display:inline-block;background:var(--mint);padding:4px 9px;border-radius:20px;font-size:12px}
-.notice{padding:10px;border-radius:12px;background:var(--yellow);margin:10px 0}.hidden{display:none!important}
-#login{max-width:420px;margin:35px auto}.cartline{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid #eee}
-@media(max-width:600px){header h1{font-size:24px}.wrap{padding:12px}td,th{padding:7px;font-size:12px}}
-</style></head>
+:root{--pink:#ff6f91;--blue:#65c7e8;--yellow:#ffd166;--ink:#263238;--bg:#fff8f4;--card:#fff;--green:#3aaf85}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:linear-gradient(120deg,var(--pink),#ff9fbd);color:white;padding:22px 5%;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header h1{margin:0;font-size:clamp(1.4rem,4vw,2rem)}header p{margin:4px 0 0}.wrap{max-width:1100px;margin:auto;padding:18px}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}
+button,.tab{border:0;border-radius:13px;padding:11px 15px;font-weight:700;cursor:pointer;background:var(--blue);color:#123}
+button.primary{background:var(--pink);color:white}button.soft{background:#ffe1e9;color:#7b2840}button:disabled{opacity:.5;cursor:not-allowed}
+.tab.active{background:var(--ink);color:white}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}
+.card{background:var(--card);border-radius:18px;padding:18px;box-shadow:0 5px 18px #4c34400d;border:1px solid #f4e7e7;margin-bottom:14px}
+.metric{font-size:1.8rem;font-weight:800}.muted{color:#68757b;font-size:.9rem}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+input,select,textarea{width:100%;padding:12px;border:1px solid #d8dfe2;border-radius:11px;font:inherit;margin:5px 0 12px;background:white}
+label{font-weight:650;font-size:.92rem}form{max-width:600px}table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:10px;border-bottom:1px solid #eee;font-size:.92rem}
+.scroll{overflow-x:auto}.hidden{display:none!important}.pill{display:inline-block;background:#e9f8ff;border-radius:99px;padding:4px 9px;font-size:.8rem}
+#status{padding:10px 13px;border-radius:12px;background:#fff1c9;margin:10px 0}.danger{background:#ffe3e3}
+.products{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}.product{border:2px solid #eaf1f3;border-radius:15px;padding:13px;background:#fff;text-align:left}
+.product strong{display:block}.product span{display:block;color:#65757a;margin:5px 0}
+.cartline{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid #eee;padding:8px 0}
+@media(max-width:600px){header{padding:18px}.wrap{padding:12px}th,td{padding:7px;font-size:.82rem}}
+</style>
+</head>
 <body>
-<header><div class="wrap"><h1>🍧 K-Ice & Juice</h1><p>¡Tu pequeño negocio, grandes sueños! ♡</p></div></header>
+<header><div><h1>🧊 K-Ice & Juice 🍹</h1><p>¡Refresca tu día, disfruta tu momento!</p></div><div id="sessionArea" class="row"><span id="userLabel"></span><button id="logoutBtn" class="soft hidden" onclick="logout()">Cerrar sesión</button></div></header>
 <div class="wrap">
-<div id="setup" class="config">
- <b>Configuración inicial</b><p class="muted">La conexión a tu proyecto Supabase ya está configurada. Solo modifica estos datos si cambias de proyecto. La clave incluida es pública; no agregues claves secretas.</p>
- <div class="grid"><label>URL del proyecto<input id="sburl" placeholder="https://xxxxxxxx.supabase.co"></label><label>Clave pública (anon/publishable)<input id="sbkey" placeholder="sb_publishable_... o anon key"></label></div>
- <p><button onclick="saveConfig()">Conectar aplicación</button></p>
+<section id="setup" class="card">
+<h2>Conectar K-Ice & Juice</h2>
+<p class="muted">La conexión de este proyecto ya está configurada. Inicia sesión con el usuario creado en Supabase.</p>
+<div class="muted">Proyecto: https://mhpjdjnybbvigapkedpe.supabase.co</div>
+<div id="status">Ingresa con tu correo y contraseña de Supabase.</div>
+<form id="loginForm"><label>Correo electrónico</label><input id="email" type="email" required autocomplete="username" placeholder="tu correo"><label>Contraseña</label><input id="password" type="password" required autocomplete="current-password" placeholder="Tu contraseña"><button class="primary" type="submit">Ingresar</button></form>
+</section>
+<main id="app" class="hidden">
+<nav>
+<button class="tab active" data-view="home">🏠 Inicio</button><button class="tab" data-view="sale">🛍️ Nueva venta</button><button class="tab" data-view="products">📦 Productos</button><button class="tab" data-view="history">🧾 Historial</button>
+</nav>
+<section id="home" class="view">
+<div class="grid">
+<div class="card"><div class="muted">Ventas de hoy</div><div class="metric" id="todayTotal">S/ 0.00</div></div>
+<div class="card"><div class="muted">Cantidad de ventas</div><div class="metric" id="todayCount">0</div></div>
+<div class="card"><div class="muted">Productos con stock</div><div class="metric" id="stockCount">0</div></div>
 </div>
-<div id="login" class="card hidden"><h2>🔐 Acceso de adulto</h2><label>Correo electrónico<input id="email" type="email"></label><p><label>Contraseña<input id="password" type="password"></label></p><button onclick="signIn()">Ingresar</button><p id="loginmsg" class="muted"></p></div>
-<div id="app" class="hidden">
- <div class="row"><div><b>¡Hola! 👋</b><div class="muted">Administra tu tiendita</div></div><button class="secondary" style="flex:0 0 auto" onclick="signOut()">Salir</button></div>
- <nav>
-  <button class="active" data-tab="inicio" onclick="tab('inicio',this)">🏠 Inicio</button>
-  <button data-tab="venta" onclick="tab('venta',this)">🛍️ Nueva venta</button>
-  <button data-tab="productos" onclick="tab('productos',this)">📦 Productos</button>
-  <button data-tab="historial" onclick="tab('historial',this)">📒 Historial</button>
- </nav>
- <section id="inicio" class="active">
-  <div class="grid">
-   <div class="card"><div class="muted">Ventas de hoy</div><div id="hoyventas" class="stat">S/ 0.00</div></div>
-   <div class="card"><div class="muted">Cantidad de ventas</div><div id="hoycantidad" class="stat">0</div></div>
-   <div class="card"><div class="muted">Unidades disponibles</div><div id="stocktotal" class="stat">0</div></div>
-  </div><div class="card" style="margin-top:12px"><h3>✨ Resumen</h3><p class="muted">Los importes se calculan a partir de las ventas registradas en la base de datos.</p><button class="secondary" onclick="refreshAll()">Actualizar información</button></div>
- </section>
- <section id="venta">
-  <div class="grid"><div class="card"><h3>Agregar a la venta</h3><label>Producto o combo<select id="sellitem"></select></label><div class="row" style="margin:10px 0"><label>Cantidad<input id="sellqty" type="number" min="1" step="1" value="1"></label><button onclick="addCart()" style="align-self:end">Agregar</button></div><div class="muted">El sistema valida el stock al confirmar la venta.</div></div>
-  <div class="card"><h3>🛒 Mi pedido</h3><div id="cart"></div><div class="row"><b>Total</b><div id="carttotal" class="stat" style="text-align:right">S/ 0.00</div></div><label>Método de pago<select id="paymethod"><option value="efectivo">Efectivo</option><option value="yape">Yape</option><option value="plin">Plin</option></select></label><p><button style="width:100%" onclick="checkout()">Confirmar venta</button></p><p id="sellmsg" class="muted"></p></div></div>
- </section>
- <section id="productos">
-  <div class="grid"><div class="card"><h3>➕ Registrar producto</h3><label>Nombre<input id="pname" placeholder="Ej. Vaso con hielo"></label><p><label>Tipo<select id="ptype"><option value="vaso_hielo">Vaso con hielo</option><option value="jugo_coreano">Jugo coreano (sobre)</option><option value="otro">Otro</option></select></label></p><div class="row"><label>Costo (S/)<input id="pcost" type="number" min="0" step=".01"></label><label>Precio (S/)<input id="pprice" type="number" min="0" step=".01"></label></div><p><label>Stock inicial<input id="pstock" type="number" min="0" step="1" value="0"></label></p><button onclick="createProduct()">Guardar producto</button><p id="pmsg" class="muted"></p></div>
-  <div class="card"><h3>📦 Inventario</h3><div id="productlist">Cargando...</div></div></div>
-  <div class="card" style="margin-top:12px"><h3>🎀 Crear combo K-Ice</h3><p class="muted">Define el precio promocional. El combo consume 1 vaso y 1 sobre por cada unidad vendida.</p><label>Precio del combo (S/)<input id="comboprice" type="number" min="0" step=".01" value="4"></label><p><button onclick="createCombo()">Crear combo estándar</button></p><div id="combomsg" class="muted"></div></div>
- </section>
- <section id="historial"><div class="card"><h3>📒 Ventas registradas</h3><div id="saleslist">Cargando...</div></div></section>
+<div class="card"><h2>¡Hola! 👋</h2><p>Registra tus productos, prepara tus combos y lleva el control de tus ventas.</p></div>
+</section>
+<section id="products" class="view hidden">
+<div class="card"><h2>Agregar producto</h2>
+<form id="productForm"><label>Nombre del producto</label><input id="pName" required placeholder="Ej. Vaso con hielo"><div class="grid"><div><label>Costo unitario (S/)</label><input id="pCost" type="number" min="0" step=".01" required></div><div><label>Precio de venta (S/)</label><input id="pPrice" type="number" min="0" step=".01" required></div><div><label>Stock inicial</label><input id="pStock" type="number" min="0" step="1" required></div></div><button class="primary">Guardar producto</button></form>
 </div>
+<div class="card"><h2>Inventario</h2><div class="scroll"><table><thead><tr><th>Producto</th><th>Precio</th><th>Stock</th></tr></thead><tbody id="productRows"></tbody></table></div></div>
+</section>
+<section id="sale" class="view hidden">
+<div class="card"><h2>Elige tus productos</h2><div id="saleProducts" class="products"></div></div>
+<div class="card"><h2>Tu pedido</h2><div id="cartRows"><p class="muted">Aún no agregas productos.</p></div><h3>Total: <span id="cartTotal">S/ 0.00</span></h3><div class="grid"><div><label>Método de pago</label><select id="payment"><option value="EFECTIVO">Efectivo</option><option value="YAPE">Yape</option><option value="PLIN">Plin</option></select></div><div><label>Observación (opcional)</label><input id="note" placeholder="Detalle"></div></div><button class="primary" id="finishSale" onclick="finishSale()">Confirmar venta</button><button class="soft" onclick="clearCart()">Vaciar pedido</button></div>
+</section>
+<section id="history" class="view hidden"><div class="card"><h2>Historial de ventas</h2><div class="scroll"><table><thead><tr><th>Fecha</th><th>Total</th><th>Pago</th><th>Estado</th></tr></thead><tbody id="salesRows"></tbody></table></div></div></section>
+</main>
 </div>
 <script>
 const SUPABASE_URL='https://mhpjdjnybbvigapkedpe.supabase.co';
 const SUPABASE_KEY='sb_publishable_8p5b1ZRRHZwdEVx_Wxsz_w_vVKoMsGG';
-let db=null, cart=[], catalog=[];
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+let products=[],cart=[];
 const money=n=>'S/ '+Number(n||0).toFixed(2);
-function saveConfig(){
- const url=document.getElementById('sburl').value.trim(),key=document.getElementById('sbkey').value.trim();
- if(!url||!key){alert('Completa la URL y la clave pública.');return}
- localStorage.setItem('ki_url',url);localStorage.setItem('ki_key',key);connect();
-}
-function connect(){
- const url=localStorage.getItem('ki_url')||SUPABASE_URL,key=localStorage.getItem('ki_key')||SUPABASE_KEY;
- if(!url||!key)return;
- if(!window.supabase){document.getElementById('loginmsg').textContent='No se pudo cargar la librería de conexión. Verifica tu conexión a Internet.';return}
- db=window.supabase.createClient(url,key);
- document.getElementById('setup').classList.add('hidden');
- db.auth.getSession().then(({data})=>showSession(data.session));
-}
-function showSession(session){
- document.getElementById('login').classList.toggle('hidden',!!session);
- document.getElementById('app').classList.toggle('hidden',!session);
- if(session)refreshAll();
-}
-async function signIn(){
- const {error}=await db.auth.signInWithPassword({email:email.value.trim(),password:password.value});
- loginmsg.textContent=error?error.message:'Acceso correcto.';
- if(!error)showSession(true);
-}
-async function signOut(){await db.auth.signOut();cart=[];showSession(null)}
-function tab(id,btn){document.querySelectorAll('section').forEach(x=>x.classList.remove('active'));document.getElementById(id).classList.add('active');document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));btn.classList.add('active');if(id==='historial')loadSales();if(id==='productos')loadProducts()}
-async function refreshAll(){await Promise.all([loadProducts(),loadDashboard(),loadSales(),loadCatalog()])}
-async function loadProducts(){
- const {data,error}=await db.from('productos').select('*').eq('activo',true).order('nombre');
- if(error){productlist.textContent=error.message;return}
- productlist.innerHTML=data.length?data.map(p=>`<div class="product"><span><b>${esc(p.nombre)}</b><br><small class="muted">Costo ${money(p.costo)} · Precio ${money(p.precio)}</small></span><span class="pill">Stock ${p.stock}</span></div><hr style="border:0;border-top:1px solid #f2e8f1">`).join(''):'Aún no hay productos registrados.';
- stocktotal.textContent=data.reduce((s,p)=>s+Number(p.stock),0);
-}
-async function loadCatalog(){
- const [pr,co]=await Promise.all([db.from('productos').select('id,nombre,precio,stock').eq('activo',true),db.from('combos').select('id,nombre,precio').eq('activo',true)]);
- if(pr.error||co.error)return;
- catalog=[...(pr.data||[]).map(x=>({...x,tipo:'producto'})),...(co.data||[]).map(x=>({...x,tipo:'combo'}))];
- sellitem.innerHTML=catalog.map(x=>`<option value="${x.tipo}|${x.id}">${esc(x.nombre)} — ${money(x.precio)}${x.tipo==='producto'?' · stock '+x.stock:''}</option>`).join('');
-}
-async function createProduct(){
- const payload={nombre:pname.value.trim(),tipo:ptype.value,costo:Number(pcost.value),precio:Number(pprice.value),stock:Number(pstock.value)};
- if(!payload.nombre||[payload.costo,payload.precio,payload.stock].some(x=>!Number.isFinite(x)||x<0)){pmsg.textContent='Revisa los datos ingresados.';return}
- const {data,error}=await db.from('productos').insert(payload).select().single();
- if(error){pmsg.textContent=error.message;return}
- if(payload.stock>0)await db.from('movimientos_inventario').insert({producto_id:data.id,tipo:'entrada',cantidad:payload.stock,stock_anterior:0,stock_nuevo:payload.stock,referencia:'Stock inicial',creado_por:(await db.auth.getUser()).data.user.id});
- pmsg.textContent='Producto guardado correctamente.';pname.value='';await refreshAll();
-}
-async function createCombo(){
- const vaso=catalog.find(x=>x.tipo==='producto'&&x.nombre.toLowerCase().includes('vaso'));
- const jugo=catalog.find(x=>x.tipo==='producto'&&(x.nombre.toLowerCase().includes('jugo')||x.nombre.toLowerCase().includes('sobre')));
- if(!vaso||!jugo){combomsg.textContent='Primero registra un producto de tipo Vaso con hielo y otro de tipo Jugo coreano.';return}
- const {data,error}=await db.from('combos').insert({nombre:'Combo K-Ice',descripcion:'1 vaso con hielo + 1 sobre de jugo coreano',precio:Number(comboprice.value)}).select().single();
- if(error){combomsg.textContent=error.message;return}
- const {error:e2}=await db.from('combo_items').insert([{combo_id:data.id,producto_id:vaso.id,cantidad:1},{combo_id:data.id,producto_id:jugo.id,cantidad:1}]);
- if(e2){combomsg.textContent=e2.message;return}
- combomsg.textContent='¡Combo creado!';await loadCatalog();
-}
-function addCart(){
- const [tipo,id]=sellitem.value.split('|'),q=Number(sellqty.value),item=catalog.find(x=>x.id===id&&x.tipo===tipo);
- if(!item||!Number.isInteger(q)||q<1){sellmsg.textContent='Selecciona un artículo y una cantidad válida.';return}
- const found=cart.find(x=>x.id===id&&x.tipo===tipo);if(found)found.cantidad+=q;else cart.push({tipo,id,cantidad:q,nombre:item.nombre,precio:Number(item.precio)});
- renderCart();
-}
-function renderCart(){
- cart.innerHTML;document.getElementById('cart').innerHTML=cart.length?cart.map((x,i)=>`<div class="cartline"><span>${esc(x.nombre)} × ${x.cantidad}</span><b>${money(x.precio*x.cantidad)}</b><button class="secondary" onclick="removeCart(${i})">×</button></div>`).join(''):'Aún no agregas productos.';
- carttotal.textContent=money(cart.reduce((s,x)=>s+x.precio*x.cantidad,0));
-}
-function removeCart(i){cart.splice(i,1);renderCart()}
-async function checkout(){
- if(!cart.length){sellmsg.textContent='Agrega productos antes de confirmar.';return}
- const items=cart.map(x=>({tipo:x.tipo,id:x.id,cantidad:x.cantidad}));
- const {data,error}=await db.rpc('registrar_venta',{p_items:items,p_metodo_pago:paymethod.value,p_observacion:null});
- if(error){sellmsg.textContent='No se pudo registrar: '+error.message;return}
- sellmsg.textContent='¡Venta registrada! Total: '+money(data.total);
- cart=[];renderCart();await refreshAll();
-}
-async function loadDashboard(){
- const start=new Date();start.setHours(0,0,0,0);
- const {data,error}=await db.from('ventas').select('id,total').eq('estado','pagada').gte('fecha',start.toISOString());
- if(error)return;
- hoyventas.textContent=money(data.reduce((s,x)=>s+Number(x.total),0));hoycantidad.textContent=data.length;
-}
-async function loadSales(){
- const {data,error}=await db.from('ventas').select('numero,fecha,total,metodo_pago,estado').order('fecha',{ascending:false}).limit(50);
- if(error){saleslist.textContent=error.message;return}
- saleslist.innerHTML=data.length?`<table><thead><tr><th>N.º</th><th>Fecha</th><th>Total</th><th>Pago</th><th>Estado</th></tr></thead><tbody>${data.map(x=>`<tr><td>${x.numero}</td><td>${new Date(x.fecha).toLocaleString('es-PE')}</td><td>${money(x.total)}</td><td>${esc(x.metodo_pago)}</td><td>${esc(x.estado)}</td></tr>`).join('')}</tbody></table>`:'Todavía no hay ventas.';
-}
-function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-window.addEventListener('load',()=>{
- sburl.value=localStorage.getItem('ki_url')||SUPABASE_URL;
- sbkey.value=localStorage.getItem('ki_key')||SUPABASE_KEY;
- connect();
-});
-</script></body></html>
+function message(t,bad=false){const el=document.getElementById('status');el.textContent=t;el.className=bad?'danger':''}
+document.getElementById('loginForm').addEventListener('submit',async e=>{e.preventDefault();message('Verificando acceso...');const {data,error}=await db.auth.signInWithPassword({email:email.value.trim(),password:password.value});if(error){message(error.message,true);return}await showApp(data.user)});
+async function showApp(user){setup.classList.add('hidden');app.classList.remove('hidden');logoutBtn.classList.remove('hidden');userLabel.textContent=user.email||'';await loadAll()}
+async function logout(){await db.auth.signOut();app.classList.add('hidden');setup.classList.remove('hidden');logoutBtn.classList.add('hidden');userLabel.textContent='';cart=[]}
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));b.classList.add('active');document.querySelectorAll('.view').forEach(x=>x.classList.add('hidden'));document.getElementById(b.dataset.view).classList.remove('hidden')}));
+async function loadAll(){await loadProducts();await loadSales();await loadMetrics()}
+async function loadProducts(){const {data,error}=await db.from('productos').select('*').order('nombre');if(error){alert('No se pudieron cargar los productos: '+error.message);return}products=data||[];renderProducts()}
+function renderProducts(){productRows.innerHTML=products.map(p=>`<tr><td>${escapeHtml(p.nombre)}</td><td>${money(p.precio_venta)}</td><td>${p.stock}</td></tr>`).join('');saleProducts.innerHTML=products.filter(p=>Number(p.stock)>0&&(p.activo===undefined||p.activo===true)).map(p=>`<button class="product" onclick="addToCart('${p.id}')"><strong>${escapeHtml(p.nombre)}</strong><span>${money(p.precio_venta)} · Stock: ${p.stock}</span><b>＋ Agregar</b></button>`).join('')||'<p class="muted">Aún no hay productos disponibles. Agrégalos en Productos.</p>'}
+document.getElementById('productForm').addEventListener('submit',async e=>{e.preventDefault();const row={nombre:pName.value.trim(),costo:Number(pCost.value),precio_venta:Number(pPrice.value),stock:Number(pStock.value)};const {error}=await db.from('productos').insert(row);if(error){alert('Error al guardar: '+error.message);return}e.target.reset();await loadAll();alert('Producto guardado.')});
+function addToCart(id){const p=products.find(x=>x.id===id);if(!p)return;const found=cart.find(x=>x.producto_id===id);if(found){if(found.cantidad>=Number(p.stock)){alert('No hay más stock disponible.');return}found.cantidad++}else cart.push({producto_id:id,cantidad:1});renderCart()}
+function renderCart(){cartRows.innerHTML=cart.length?cart.map(i=>{const p=products.find(x=>x.id===i.producto_id);return `<div class="cartline"><span>${escapeHtml(p?.nombre||'Producto')} × ${i.cantidad}</span><b>${money(Number(p?.precio_venta||0)*i.cantidad)}</b></div>`}).join(''):'<p class="muted">Aún no agregas productos.</p>';cartTotal.textContent=money(cart.reduce((s,i)=>s+Number(products.find(p=>p.id===i.producto_id)?.precio_venta||0)*i.cantidad,0))}
+function clearCart(){cart=[];renderCart()}
+async function finishSale(){if(!cart.length){alert('Agrega al menos un producto.');return}finishSaleBtn=document.getElementById('finishSale');finishSaleBtn.disabled=true;const items=cart.map(i=>({producto_id:i.producto_id,cantidad:i.cantidad}));const {error}=await db.rpc('registrar_venta',{p_items:items,p_metodo_pago:payment.value,p_observacion:note.value.trim()});finishSaleBtn.disabled=false;if(error){alert('No se pudo registrar la venta: '+error.message);return}alert('¡Venta registrada!');clearCart();note.value='';await loadAll()}
+async function loadSales(){const {data,error}=await db.from('ventas').select('*').order('fecha',{ascending:false}).limit(50);if(error){salesRows.innerHTML='<tr><td colspan="4">No se pudo consultar el historial.</td></tr>';return}salesRows.innerHTML=(data||[]).map(s=>`<tr><td>${new Date(s.fecha).toLocaleString('es-PE')}</td><td>${money(s.total)}</td><td>${escapeHtml(s.metodo_pago||'')}</td><td>${escapeHtml(s.estado||'Registrada')}</td></tr>`).join('')}
+async function loadMetrics(){const today=new Date();today.setHours(0,0,0,0);const rows=(await db.from('ventas').select('total,fecha')).data||[];const daily=rows.filter(x=>new Date(x.fecha)>=today);todayTotal.textContent=money(daily.reduce((s,x)=>s+Number(x.total||0),0));todayCount.textContent=daily.length;stockCount.textContent=products.filter(p=>Number(p.stock)>0).length}
+function escapeHtml(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+db.auth.getSession().then(async({data})=>{if(data.session)await showApp(data.session.user)});
+</script>
+</body></html>
