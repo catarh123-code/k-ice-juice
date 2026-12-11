@@ -57,7 +57,7 @@ label{font-weight:650;font-size:.92rem}form{max-width:600px}table{width:100%;bor
 </section>
 <section id="sale" class="view hidden">
 <div class="card"><h2>Elige tus productos</h2><div id="saleProducts" class="products"></div></div>
-<div class="card"><h2>Tu pedido</h2><div id="cartRows"><p class="muted">Aún no agregas productos.</p></div><h3>Total: <span id="cartTotal">S/ 0.00</span></h3><div class="grid"><div><label>Método de pago</label><select id="payment"><option value="EFECTIVO">Efectivo</option><option value="YAPE">Yape</option><option value="PLIN">Plin</option></select></div><div><label>Observación (opcional)</label><input id="note" placeholder="Detalle"></div></div><button class="primary" id="finishSale" onclick="finishSale()">Confirmar venta</button><button class="soft" onclick="clearCart()">Vaciar pedido</button></div>
+<div class="card"><h2>Tu pedido</h2><div id="cartRows"><p class="muted">Aún no agregas productos.</p></div><h3>Total: <span id="cartTotal">S/ 0.00</span></h3><div class="grid"><div><label>Método de pago</label><select id="payment"><option value="efectivo">Efectivo</option><option value="yape">Yape</option><option value="plin">Plin</option></select></div><div><label>Observación (opcional)</label><input id="note" placeholder="Detalle"></div></div><button class="primary" id="finishSale" onclick="finishSale()">Confirmar venta</button><button class="soft" onclick="clearCart()">Vaciar pedido</button></div>
 </section>
 <section id="history" class="view hidden"><div class="card"><h2>Historial de ventas</h2><div class="scroll"><table><thead><tr><th>Fecha</th><th>Total</th><th>Pago</th><th>Estado</th></tr></thead><tbody id="salesRows"></tbody></table></div></div></section>
 </main>
@@ -131,7 +131,7 @@ function clearCart(){cart=[];renderCart();}
 async function finishSale(){
  if(!cart.length){alert('Agrega al menos un producto.');return}
  const btn=$('finishSale');btn.disabled=true;
- const items=cart.map(i=>({producto_id:i.producto_id,cantidad:i.cantidad}));
+ const items=cart.map(i=>({id:i.producto_id,tipo:'producto',cantidad:i.cantidad}));
  const {error}=await db.rpc('registrar_venta',{p_items:items,p_metodo_pago:$('payment').value,p_observacion:$('note').value.trim()});
  btn.disabled=false;
  if(error){alert('No se pudo registrar la venta: '+error.message);return}
